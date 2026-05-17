@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React → Next.js Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --res-free: #10b981;
+    --res-paid: #f59e0b;
+    --res-doc: #06b6d4;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 60px 24px 100px; position: relative; z-index: 1; }
+
+  header { text-align: center; margin-bottom: 56px; animation: fadeDown 0.7s ease both; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(124,58,237,0.4);
+    padding: 5px 14px; border-radius: 2px; margin-bottom: 20px;
+    background: rgba(124,58,237,0.08);
+  }
+
+  h1 { font-size: clamp(38px, 7vw, 68px); font-weight: 800; line-height: 1.0; letter-spacing: -0.03em; margin-bottom: 16px; }
+  h1 span.r { color: var(--accent); }
+  h1 span.n { color: var(--accent2); }
+
+  .subtitle { font-size: 15px; color: var(--muted); font-weight: 400; }
+
+  .meta-row { display: flex; justify-content: center; gap: 32px; margin-top: 32px; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .meta-val { font-size: 26px; font-weight: 800; color: var(--accent3); }
+  .meta-label { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; animation: fadeUp 0.4s ease both; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-free { background: var(--res-free); }
+  .dot-paid { background: var(--res-paid); }
+  .dot-doc  { background: var(--res-doc); }
+
+  /* PROGRESS */
+  .progress-section { margin-bottom: 40px; animation: fadeUp 0.4s 0.05s ease both; }
+  .progress-label { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+  /* PHASES */
+  .phases { display: flex; flex-direction: column; gap: 28px; }
+
+  .phase { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; animation: fadeUp 0.5s ease both; transition: border-color 0.2s; }
+  .phase:hover { border-color: rgba(124,58,237,0.35); }
+  .phase:nth-child(1) { animation-delay: 0.1s; }
+  .phase:nth-child(2) { animation-delay: 0.2s; }
+  .phase:nth-child(3) { animation-delay: 0.3s; }
+  .phase:nth-child(4) { animation-delay: 0.4s; }
+  .phase:nth-child(5) { animation-delay: 0.5s; }
+
+  .phase-header { display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; }
+  .phase-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); min-width: 28px; }
+  .phase-pill { font-size: 10px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 2px; font-weight: 500; }
+  .pill-react { background: rgba(124,58,237,0.2); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .pill-next  { background: rgba(6,182,212,0.15); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+  .pill-ship  { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+  .phase-title { font-size: 17px; font-weight: 700; flex: 1; }
+  .phase-dur { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent3); }
+  .chevron { color: var(--muted); font-size: 13px; transition: transform 0.25s; }
+  .phase.open .chevron { transform: rotate(90deg); }
+  .phase-body { display: none; padding: 0 24px 24px; }
+  .phase.open .phase-body { display: block; }
+
+  .phase-goal { font-size: 13px; color: var(--muted); font-style: italic; padding: 16px 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; line-height: 1.6; }
+
+  /* WEEKS */
+  .weeks { display: flex; flex-direction: column; gap: 24px; }
+  .week { border-left: 2px solid var(--border); padding-left: 20px; position: relative; }
+  .week::before { content: ''; position: absolute; left: -5px; top: 6px; width: 8px; height: 8px; background: var(--border); border-radius: 50%; transition: background 0.2s; }
+  .week.active::before { background: var(--accent); }
+  .week.active { border-left-color: var(--accent); }
+  .week-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px; }
+  .week-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .topic { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 10px; border-radius: 3px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+
+  .daily { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; margin-bottom: 16px; }
+  .day-block { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 5px; padding: 10px; }
+  .day-name { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  .day-task { font-size: 12px; line-height: 1.5; }
+  .day-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent3); margin-top: 4px; }
+
+  /* RESOURCES */
+  .resources { border: 1px solid rgba(255,255,255,0.07); border-radius: 6px; overflow: hidden; margin-bottom: 4px; }
+  .resources-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; padding: 8px 14px; background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .resource-list { display: flex; flex-direction: column; }
+
+  .resource-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.15s; }
+  .resource-item:last-child { border-bottom: none; }
+  .resource-item:hover { background: rgba(255,255,255,0.04); }
+
+  .res-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .res-name { font-size: 12px; color: var(--text); flex: 1; font-weight: 600; }
+  .res-desc { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .res-type { font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 2px 7px; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+  .type-free { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+  .type-paid { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+  .type-doc  { background: rgba(6,182,212,0.12);  color: #67e8f9; border: 1px solid rgba(6,182,212,0.25); }
+
+  /* PROJECT */
+  .project-box { background: rgba(124,58,237,0.06); border: 1px solid rgba(124,58,237,0.2); border-radius: 6px; padding: 14px 16px; margin-top: 14px; }
+  .project-box .proj-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
+  .project-box .proj-name { font-size: 14px; font-weight: 700; }
+
+  /* TIPS */
+  .tips { margin-top: 48px; border: 1px solid rgba(245,158,11,0.2); border-radius: 8px; background: rgba(245,158,11,0.04); padding: 24px; animation: fadeUp 0.5s 0.6s ease both; }
+  .tips-title { font-size: 13px; font-family: 'JetBrains Mono', monospace; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 16px; }
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .tip { font-size: 13px; color: var(--muted); line-height: 1.6; padding-left: 16px; border-left: 2px solid rgba(245,158,11,0.3); }
+  .tip strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(16px);  } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 600px) {
+    .daily { grid-template-columns: 1fr 1fr; }
+    .meta-row { gap: 24px; }
+    .res-desc { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="tag">// Learning Roadmap</div>
+    <h1><span class="r">React</span> → <span class="n">Next.js</span></h1>
+    <p class="subtitle">For JavaScript developers · 3 hours/day · 7 days/week</p>
+    <div class="meta-row">
+      <div class="meta-item"><span class="meta-val">10</span><span class="meta-label">Weeks</span></div>
+      <div class="meta-item"><span class="meta-val">210</span><span class="meta-label">Total Hours</span></div>
+      <div class="meta-item"><span class="meta-val">5</span><span class="meta-label">Projects Built</span></div>
+      <div class="meta-item"><span class="meta-val">3h</span><span class="meta-label">Per Day</span></div>
+    </div>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-free"></div>Free resource</div>
+    <div class="legend-item"><div class="legend-dot dot-paid"></div>Paid resource</div>
+    <div class="legend-item"><div class="legend-dot dot-doc"></div>Official docs</div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label"><span>Overall Journey</span><span>React → Next.js → Production</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  </div>
+
+  <div class="phases">
+
+    <!-- ══ PHASE 1 ══ -->
+    <div class="phase open">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">01</span>
+        <span class="phase-pill pill-react">React</span>
+        <span class="phase-title">React Foundations</span>
+        <span class="phase-dur">Weeks 1–2</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Think in components. Understand why React exists and how it updates the DOM differently from vanilla JS.</p>
+        <div class="weeks">
+
+          <div class="week active">
+            <div class="week-label">Week 1</div>
+            <div class="week-title">Components, JSX & Props</div>
+            <div class="topics">
+              <span class="topic">JSX syntax</span><span class="topic">Functional components</span><span class="topic">Props & prop types</span><span class="topic">Composing components</span><span class="topic">Conditional rendering</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon</div><div class="day-task">What is React & why? Set up Vite. First component.</div><div class="day-time">1h read + 2h code</div></div>
+              <div class="day-block"><div class="day-name">Tue</div><div class="day-task">JSX deep dive. Expressions, fragments, lists + keys.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Wed</div><div class="day-task">Props: passing data down. Default props.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Thu</div><div class="day-task">Conditional rendering. Short-circuit &&, ternary.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Fri</div><div class="day-task">Rendering lists. .map(), unique keys, why they matter.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Sat–Sun</div><div class="day-task">Build: Static portfolio page with multiple components.</div><div class="day-time">6h total</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 1</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://react.dev/learn" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">react.dev — Quick Start</span>
+                  <span class="res-desc">Official interactive intro</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Thinking in React</span>
+                  <span class="res-desc">The essential React mindset article</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://scrimba.com/learn/learnreact" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Scrimba — Learn React</span>
+                  <span class="res-desc">In-browser interactive coding</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=SqcY0GlETPk" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">React Crash Course — Traversy Media</span>
+                  <span class="res-desc">YouTube, solid 1h overview</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 2</div>
+            <div class="week-title">State, Events & useEffect</div>
+            <div class="topics">
+              <span class="topic">useState hook</span><span class="topic">Event handlers</span><span class="topic">Controlled inputs</span><span class="topic">useEffect</span><span class="topic">Fetching data</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon</div><div class="day-task">useState. State vs props. Re-renders explained.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Tue</div><div class="day-task">Event handling. onClick, onChange, onSubmit patterns.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Wed</div><div class="day-task">Forms & controlled inputs. Build a form from scratch.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Thu</div><div class="day-task">useEffect: side effects, cleanup, dependency array.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Fri</div><div class="day-task">Fetch from a public API. Loading & error states.</div><div class="day-time">3h code</div></div>
+              <div class="day-block"><div class="day-name">Sat–Sun</div><div class="day-task">Build: Weather app with API fetching + state.</div><div class="day-time">6h total</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 2</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://react.dev/reference/react/useState" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">useState Reference — react.dev</span>
+                  <span class="res-desc">Official hook docs with examples</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://react.dev/reference/react/useEffect" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">useEffect Reference — react.dev</span>
+                  <span class="res-desc">Dependency array & cleanup</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=0ZJgIjIuY7U" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">useEffect Explained — Web Dev Simplified</span>
+                  <span class="res-desc">YouTube, 20 min deep dive</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://www.joshwcomeau.com/react/hooks-crash-course/" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Hooks Crash Course — Josh W Comeau</span>
+                  <span class="res-desc">Best mental models for hooks</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #1</div>
+              <div class="proj-name">Weather App — fetch from OpenWeatherMap, search cities, show 5-day forecast</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PHASE 2 ══ -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">02</span>
+        <span class="phase-pill pill-react">React</span>
+        <span class="phase-title">Intermediate React Patterns</span>
+        <span class="phase-dur">Weeks 3–4</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Handle real app complexity — shared state, routing, custom hooks, and component patterns you'll use every day.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 3</div>
+            <div class="week-title">Context, useReducer & React Router</div>
+            <div class="topics">
+              <span class="topic">useContext</span><span class="topic">useReducer</span><span class="topic">React Router v6</span><span class="topic">Dynamic routes</span><span class="topic">Protected routes</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon–Tue</div><div class="day-task">Context API. Create a theme context. Avoid prop drilling.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Wed</div><div class="day-task">useReducer for complex state. When to use over useState.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Thu–Fri</div><div class="day-task">React Router v6. Nested routes, URL params, navigation.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Sat–Sun</div><div class="day-task">Build: Multi-page app with routing + global state.</div><div class="day-time">6h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 3</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://react.dev/learn/passing-data-deeply-with-context" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Context Guide — react.dev</span>
+                  <span class="res-desc">Official, thorough deep-dive</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://reactrouter.com/en/main/start/tutorial" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">React Router v6 Tutorial</span>
+                  <span class="res-desc">Official step-by-step guide</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=Ul3y1LXxzdU" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">useContext + useReducer — Jack Herrington</span>
+                  <span class="res-desc">YouTube, practical patterns</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=oTIJunBa6MA" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">React Router v6 Crash Course — Dave Gray</span>
+                  <span class="res-desc">YouTube, 90 min full walkthrough</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 4</div>
+            <div class="week-title">Custom Hooks & Advanced Patterns</div>
+            <div class="topics">
+              <span class="topic">Custom hooks</span><span class="topic">useMemo / useCallback</span><span class="topic">useRef</span><span class="topic">Compound components</span><span class="topic">Lifting state up</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon–Tue</div><div class="day-task">Write custom hooks: useFetch, useLocalStorage, useDebounce.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Wed</div><div class="day-task">useRef: DOM access, mutable values without re-render.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Thu</div><div class="day-task">useMemo & useCallback. Performance optimization basics.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Fri–Sun</div><div class="day-task">Build: Task manager — full CRUD, routing, global state.</div><div class="day-time">9h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 4</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://react.dev/learn/reusing-logic-with-custom-hooks" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Custom Hooks Guide — react.dev</span>
+                  <span class="res-desc">When and how to extract hooks</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://usehooks.com" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">useHooks.com</span>
+                  <span class="res-desc">Reference library of reusable hooks</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=TNhaISOUy6Q" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">useMemo & useCallback — Web Dev Simplified</span>
+                  <span class="res-desc">YouTube, when to actually use them</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://www.patterns.dev/react" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">patterns.dev — React Patterns</span>
+                  <span class="res-desc">Compound components & advanced patterns</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #2</div>
+              <div class="proj-name">Task Manager — CRUD tasks, filter/sort, persist to localStorage, multi-page with router</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PHASE 3 ══ -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">03</span>
+        <span class="phase-pill pill-next">Next.js</span>
+        <span class="phase-title">Next.js Core Concepts</span>
+        <span class="phase-dur">Weeks 5–6</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Understand why Next.js exists (SSR, SSG, SEO, file-based routing) and get comfortable with the App Router.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 5</div>
+            <div class="week-title">File-Based Routing & Rendering Strategies</div>
+            <div class="topics">
+              <span class="topic">App Router</span><span class="topic">Server vs Client components</span><span class="topic">SSR / SSG / ISR</span><span class="topic">Layout & loading files</span><span class="topic">Metadata API</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon</div><div class="day-task">React → Next.js. What changes? Create first Next app.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Tue–Wed</div><div class="day-task">App Router: pages, layouts, nested routes, route groups.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Thu</div><div class="day-task">Server vs Client components. When to use 'use client'.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Fri</div><div class="day-task">SSR, SSG, ISR. How Next chooses. generateStaticParams.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Sat–Sun</div><div class="day-task">Build: Blog with static pages fetched from JSON / CMS.</div><div class="day-time">6h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 5</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://nextjs.org/learn" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Next.js Official Learn Course</span>
+                  <span class="res-desc">Interactive, starts from zero</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://nextjs.org/docs/app/building-your-application/routing" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">App Router Docs — nextjs.org</span>
+                  <span class="res-desc">Routing, layouts, loading states</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=wm5gMKuwSYk" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Next.js 14 Full Course — Dave Gray</span>
+                  <span class="res-desc">YouTube, App Router from scratch</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=NgayZAuTgwM" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Server vs Client Components — Fireship</span>
+                  <span class="res-desc">YouTube, 10 min explainer</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 6</div>
+            <div class="week-title">API Routes, Data Fetching & Images</div>
+            <div class="topics">
+              <span class="topic">Route Handlers</span><span class="topic">Server Actions</span><span class="topic">next/image</span><span class="topic">next/font</span><span class="topic">Environment variables</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon–Tue</div><div class="day-task">Route Handlers (API endpoints). GET, POST, middleware.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Wed–Thu</div><div class="day-task">Server Actions. Form submissions without client JS. Revalidation.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Fri</div><div class="day-task">next/image, next/font, env variables, .env.local patterns.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Sat–Sun</div><div class="day-task">Extend blog: API route + newsletter form with Server Action.</div><div class="day-time">6h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 6</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://nextjs.org/docs/app/building-your-application/routing/route-handlers" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Route Handlers Docs — nextjs.org</span>
+                  <span class="res-desc">API routes in the App Router era</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Server Actions Docs — nextjs.org</span>
+                  <span class="res-desc">Forms, mutations, revalidation</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=RadgkoJrhu0" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Server Actions Deep Dive — Theo (t3.gg)</span>
+                  <span class="res-desc">YouTube, real-world usage patterns</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://nextjs.org/docs/app/building-your-application/optimizing/images" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">next/image Docs</span>
+                  <span class="res-desc">Automatic image optimisation</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #3</div>
+              <div class="proj-name">Blog Platform — static pages, API routes, Server Actions, optimized images & fonts, SEO metadata</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PHASE 4 ══ -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">04</span>
+        <span class="phase-pill pill-next">Next.js</span>
+        <span class="phase-title">Full-Stack Next.js</span>
+        <span class="phase-dur">Weeks 7–8</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Connect a real database, add authentication, and build something that feels like a production app.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 7</div>
+            <div class="week-title">Database Integration & Auth</div>
+            <div class="topics">
+              <span class="topic">Prisma ORM</span><span class="topic">PostgreSQL / SQLite</span><span class="topic">NextAuth.js v5</span><span class="topic">Session management</span><span class="topic">Protected routes</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon–Tue</div><div class="day-task">Prisma setup, schema, migrations, seeding. CRUD with DB.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Wed–Thu</div><div class="day-task">NextAuth.js: Google OAuth, credentials, session callbacks.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Fri</div><div class="day-task">Protect API routes & pages. Role-based access.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Sat–Sun</div><div class="day-task">Start capstone: schema, auth setup, build core pages.</div><div class="day-time">6h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 7</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://www.prisma.io/docs/getting-started" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Prisma Getting Started</span>
+                  <span class="res-desc">Schema, migrations, queries</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://authjs.dev/getting-started" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Auth.js (NextAuth v5) Docs</span>
+                  <span class="res-desc">OAuth providers, sessions, adapters</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://neon.tech" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Neon — Serverless Postgres</span>
+                  <span class="res-desc">Free hosted DB, pairs well with Vercel</span>
+                  <span class="res-type type-free">Free tier</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=1MTyCSky1a4" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Next.js Auth + Prisma — Antonio Erdeljac</span>
+                  <span class="res-desc">YouTube, full-stack auth walkthrough</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 8</div>
+            <div class="week-title">State Management at Scale & Styling</div>
+            <div class="topics">
+              <span class="topic">Zustand or Jotai</span><span class="topic">React Query / SWR</span><span class="topic">Tailwind CSS</span><span class="topic">shadcn/ui</span><span class="topic">Error boundaries</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon–Tue</div><div class="day-task">Zustand for client state. React Query for server state & caching.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Wed</div><div class="day-task">Tailwind CSS + shadcn/ui component library setup.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Thu</div><div class="day-task">Error handling: error.tsx, not-found.tsx, loading.tsx.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Fri–Sun</div><div class="day-task">Continue capstone: full CRUD, auth flow, polished UI.</div><div class="day-time">9h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 8</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://zustand.docs.pmnd.rs/getting-started/introduction" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Zustand Docs</span>
+                  <span class="res-desc">Minimal, no-boilerplate state management</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://tanstack.com/query/latest/docs/framework/react/overview" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">TanStack Query (React Query) Docs</span>
+                  <span class="res-desc">Server state, caching, background sync</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://ui.shadcn.com" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">shadcn/ui</span>
+                  <span class="res-desc">Copy-paste Tailwind component library</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://tailwindcss.com/docs/utility-first" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Tailwind CSS Docs</span>
+                  <span class="res-desc">Core utility-first concepts</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #4</div>
+              <div class="proj-name">Full-Stack SaaS Starter — auth, DB, protected dashboard, CRUD, Tailwind UI</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PHASE 5 ══ -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">05</span>
+        <span class="phase-pill pill-ship">Ship It</span>
+        <span class="phase-title">Performance, Testing & Deployment</span>
+        <span class="phase-dur">Weeks 9–10</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Deploy something real. Learn to write tests, measure performance, and ship with confidence.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 9</div>
+            <div class="week-title">Testing & Performance</div>
+            <div class="topics">
+              <span class="topic">Jest + React Testing Library</span><span class="topic">Playwright (E2E)</span><span class="topic">Lighthouse</span><span class="topic">Core Web Vitals</span><span class="topic">Bundle analysis</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon–Tue</div><div class="day-task">Unit tests with Jest + RTL. Test components and hooks.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Wed</div><div class="day-task">Integration tests. Test a full form submission flow.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Thu</div><div class="day-task">Playwright E2E: automate real user flows in the browser.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Fri–Sun</div><div class="day-task">Lighthouse audit. Fix performance. Lazy load, code split.</div><div class="day-time">9h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 9</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://testing-library.com/docs/react-testing-library/intro/" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">React Testing Library Docs</span>
+                  <span class="res-desc">User-centric testing philosophy</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://playwright.dev/docs/intro" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Playwright Docs</span>
+                  <span class="res-desc">E2E browser automation</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://www.youtube.com/watch?v=8Xwi8lyiyuI" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">React Testing Library Tutorial — Laith Academy</span>
+                  <span class="res-desc">YouTube, practical examples</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://web.dev/vitals/" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Core Web Vitals — web.dev</span>
+                  <span class="res-desc">Google's performance metrics explained</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 10</div>
+            <div class="week-title">Deployment & Capstone Polish</div>
+            <div class="topics">
+              <span class="topic">Vercel deployment</span><span class="topic">CI/CD with GitHub Actions</span><span class="topic">Environment management</span><span class="topic">Monitoring</span><span class="topic">README & docs</span>
+            </div>
+            <div class="daily">
+              <div class="day-block"><div class="day-name">Mon</div><div class="day-task">Deploy to Vercel. Custom domains. Preview deployments.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Tue</div><div class="day-task">GitHub Actions: lint, test, deploy pipeline on every PR.</div><div class="day-time">3h</div></div>
+              <div class="day-block"><div class="day-name">Wed–Thu</div><div class="day-task">Polish capstone. UX improvements, error states, mobile.</div><div class="day-time">6h</div></div>
+              <div class="day-block"><div class="day-name">Fri–Sun</div><div class="day-task">Write README. Record a demo. Share on GitHub. 🎉</div><div class="day-time">9h</div></div>
+            </div>
+            <div class="resources">
+              <div class="resources-label">📚 Resources — Week 10</div>
+              <div class="resource-list">
+                <a class="resource-item" href="https://vercel.com/docs/deployments/overview" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-doc)"></div>
+                  <span class="res-name">Vercel Deployment Docs</span>
+                  <span class="res-desc">Git integration, env vars, previews</span>
+                  <span class="res-type type-doc">Docs</span>
+                </a>
+                <a class="resource-item" href="https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-nodejs" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">GitHub Actions — Build & Test Node.js</span>
+                  <span class="res-desc">CI/CD pipeline for JS projects</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+                <a class="resource-item" href="https://vercel.com/docs/analytics" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">Vercel Analytics</span>
+                  <span class="res-desc">Real user monitoring, free tier</span>
+                  <span class="res-type type-free">Free tier</span>
+                </a>
+                <a class="resource-item" href="https://www.makeareadme.com" target="_blank" rel="noopener">
+                  <div class="res-dot" style="background:var(--res-free)"></div>
+                  <span class="res-name">makeareadme.com</span>
+                  <span class="res-desc">Template + guide for great READMEs</span>
+                  <span class="res-type type-free">Free</span>
+                </a>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Final Project #5</div>
+              <div class="proj-name">Your Capstone — a deployed, tested, full-stack Next.js app you built from scratch. Put it on your portfolio.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips">
+    <div class="tips-title">// Pro Tips for Your 3h Sessions</div>
+    <div class="tips-grid">
+      <div class="tip"><strong>Split your time</strong>Don't just read docs. 1h read/watch → 2h code. Muscle memory beats theory.</div>
+      <div class="tip"><strong>Use the official docs</strong>react.dev and nextjs.org are world-class. Go there before YouTube.</div>
+      <div class="tip"><strong>Break things</strong>Delete code and rewrite it from memory. That's when it sticks.</div>
+      <div class="tip"><strong>Finish the projects</strong>A shipped ugly app teaches more than a perfect unfinished one.</div>
+      <div class="tip"><strong>Don't skip weeks 1–4</strong>Next.js is just React with superpowers. Weak React = weak Next.js.</div>
+      <div class="tip"><strong>Your JS advantage</strong>Closures, async/await, array methods — you already know the hard parts.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(header) {
+    const phase = header.closest('.phase');
+    phase.classList.toggle('open');
+  }
+</script>
+</body>
+</html>

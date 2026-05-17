@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React → Next.js Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --done: #10b981;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 72px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(124,58,237,0.4);
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    background: rgba(124,58,237,0.08);
+  }
+
+  h1 {
+    font-size: clamp(38px, 7vw, 68px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+
+  h1 span.r { color: var(--accent); }
+  h1 span.n { color: var(--accent2); }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .meta-val {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-label {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* PHASE CARDS */
+  .phases { display: flex; flex-direction: column; gap: 32px; }
+
+  .phase {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+    transition: border-color 0.2s;
+  }
+  .phase:hover { border-color: rgba(124,58,237,0.35); }
+
+  .phase:nth-child(1) { animation-delay: 0.1s; }
+  .phase:nth-child(2) { animation-delay: 0.2s; }
+  .phase:nth-child(3) { animation-delay: 0.3s; }
+  .phase:nth-child(4) { animation-delay: 0.4s; }
+  .phase:nth-child(5) { animation-delay: 0.5s; }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .phase-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 28px;
+  }
+
+  .phase-pill {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+
+  .pill-react { background: rgba(124,58,237,0.2); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .pill-next  { background: rgba(6,182,212,0.15); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+  .pill-ship  { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+
+  .phase-title {
+    font-size: 17px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .phase-dur {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent3);
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 13px;
+    transition: transform 0.25s;
+  }
+
+  .phase.open .chevron { transform: rotate(90deg); }
+
+  .phase-body {
+    display: none;
+    padding: 0 24px 24px;
+  }
+
+  .phase.open .phase-body { display: block; }
+
+  .phase-goal {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 16px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  /* WEEK BLOCKS */
+  .weeks { display: flex; flex-direction: column; gap: 20px; }
+
+  .week {
+    border-left: 2px solid var(--border);
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .week::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    background: var(--border);
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+
+  .week.active::before { background: var(--accent); }
+  .week.active { border-left-color: var(--accent); }
+
+  .week-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+  }
+
+  .week-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .topic {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text);
+  }
+
+  .daily {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .day-block {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 5px;
+    padding: 10px;
+  }
+
+  .day-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .day-task {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .day-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent3);
+    margin-top: 4px;
+  }
+
+  .project-box {
+    background: rgba(124,58,237,0.06);
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+
+  .project-box .proj-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 4px;
+  }
+
+  .project-box .proj-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* TIPS */
+  .tips {
+    margin-top: 48px;
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    background: rgba(245,158,11,0.04);
+    padding: 24px;
+    animation: fadeUp 0.5s 0.6s ease both;
+  }
+
+  .tips-title {
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent3);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+  }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .tip {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    padding-left: 16px;
+    border-left: 2px solid rgba(245,158,11,0.3);
+  }
+
+  .tip strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.5s 0.05s ease both;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.8s ease;
+  }
+
+  /* KEYFRAMES */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .daily { grid-template-columns: 1fr 1fr; }
+    .meta-row { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="tag">// Learning Roadmap</div>
+    <h1><span class="r">React</span> → <span class="n">Next.js</span></h1>
+    <p class="subtitle">For JavaScript developers · 3 hours/day · 7 days/week</p>
+    <div class="meta-row">
+      <div class="meta-item">
+        <span class="meta-val">10</span>
+        <span class="meta-label">Weeks</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val">210</span>
+        <span class="meta-label">Total Hours</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val">5</span>
+        <span class="meta-label">Projects Built</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val">3h</span>
+        <span class="meta-label">Per Day</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Overall Journey</span>
+      <span>React → Next.js → Production</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 100%"></div>
+    </div>
+  </div>
+
+  <div class="phases">
+
+    <!-- PHASE 1 -->
+    <div class="phase open">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">01</span>
+        <span class="phase-pill pill-react">React</span>
+        <span class="phase-title">React Foundations</span>
+        <span class="phase-dur">Weeks 1–2</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Think in components. Understand why React exists and how it updates the DOM differently from vanilla JS.</p>
+        <div class="weeks">
+
+          <div class="week active">
+            <div class="week-label">Week 1</div>
+            <div class="week-title">Components, JSX & Props</div>
+            <div class="topics">
+              <span class="topic">JSX syntax</span>
+              <span class="topic">Functional components</span>
+              <span class="topic">Props & prop types</span>
+              <span class="topic">Composing components</span>
+              <span class="topic">Conditional rendering</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon</div>
+                <div class="day-task">What is React & why? Set up Vite. First component.</div>
+                <div class="day-time">1h read + 2h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Tue</div>
+                <div class="day-task">JSX deep dive. Expressions, fragments, lists + keys.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed</div>
+                <div class="day-task">Props: passing data down. Default props. PropTypes.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Thu</div>
+                <div class="day-task">Conditional rendering. Short-circuit &&, ternary.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri</div>
+                <div class="day-task">Rendering lists. .map(), unique keys, why they matter.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Sat–Sun</div>
+                <div class="day-task">Build: Static portfolio page with multiple components.</div>
+                <div class="day-time">6h total</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 2</div>
+            <div class="week-title">State, Events & useEffect</div>
+            <div class="topics">
+              <span class="topic">useState hook</span>
+              <span class="topic">Event handlers</span>
+              <span class="topic">Controlled inputs</span>
+              <span class="topic">useEffect</span>
+              <span class="topic">Fetching data</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon</div>
+                <div class="day-task">useState. State vs props. Re-renders explained.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Tue</div>
+                <div class="day-task">Event handling. onClick, onChange, onSubmit patterns.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed</div>
+                <div class="day-task">Forms & controlled inputs. Building a form from scratch.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Thu</div>
+                <div class="day-task">useEffect: side effects, cleanup, dependency array.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri</div>
+                <div class="day-task">Fetch data from a public API. Loading & error states.</div>
+                <div class="day-time">3h code</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Sat–Sun</div>
+                <div class="day-task">Build: Weather app with API fetching + state management.</div>
+                <div class="day-time">6h total</div>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #1</div>
+              <div class="proj-name">Weather App — fetch from OpenWeatherMap, search cities, show 5-day forecast</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">02</span>
+        <span class="phase-pill pill-react">React</span>
+        <span class="phase-title">Intermediate React Patterns</span>
+        <span class="phase-dur">Weeks 3–4</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Handle real app complexity — shared state, routing, custom hooks, and component patterns you'll use every day.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 3</div>
+            <div class="week-title">Context, useReducer & React Router</div>
+            <div class="topics">
+              <span class="topic">useContext</span>
+              <span class="topic">useReducer</span>
+              <span class="topic">React Router v6</span>
+              <span class="topic">Dynamic routes</span>
+              <span class="topic">Protected routes</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon–Tue</div>
+                <div class="day-task">Context API. Create a theme context. Avoid prop drilling.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed</div>
+                <div class="day-task">useReducer for complex state. When to use over useState.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Thu–Fri</div>
+                <div class="day-task">React Router v6. Nested routes, URL params, navigation.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Sat–Sun</div>
+                <div class="day-task">Build: Multi-page app with routing + global state.</div>
+                <div class="day-time">6h</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 4</div>
+            <div class="week-title">Custom Hooks & Advanced Patterns</div>
+            <div class="topics">
+              <span class="topic">Custom hooks</span>
+              <span class="topic">useMemo / useCallback</span>
+              <span class="topic">useRef</span>
+              <span class="topic">Compound components</span>
+              <span class="topic">Lifting state up</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon–Tue</div>
+                <div class="day-task">Write custom hooks: useFetch, useLocalStorage, useDebounce.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed</div>
+                <div class="day-task">useRef: DOM access, storing mutable values without re-render.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Thu</div>
+                <div class="day-task">useMemo & useCallback. Performance optimization basics.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri–Sun</div>
+                <div class="day-task">Build: Task manager app — full CRUD, routing, global state.</div>
+                <div class="day-time">9h</div>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #2</div>
+              <div class="proj-name">Task Manager — CRUD tasks, filter/sort, persist to localStorage, multi-page with router</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">03</span>
+        <span class="phase-pill pill-next">Next.js</span>
+        <span class="phase-title">Next.js Core Concepts</span>
+        <span class="phase-dur">Weeks 5–6</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Understand why Next.js exists (SSR, SSG, SEO, file-based routing) and get comfortable with the App Router.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 5</div>
+            <div class="week-title">File-Based Routing & Rendering Strategies</div>
+            <div class="topics">
+              <span class="topic">App Router</span>
+              <span class="topic">Server vs Client components</span>
+              <span class="topic">SSR / SSG / ISR</span>
+              <span class="topic">Layout & loading files</span>
+              <span class="topic">Metadata API</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon</div>
+                <div class="day-task">React → Next.js. What changes? Create first Next app.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Tue–Wed</div>
+                <div class="day-task">App Router: pages, layouts, nested routes, route groups.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Thu</div>
+                <div class="day-task">Server vs Client components. When to use 'use client'.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri</div>
+                <div class="day-task">SSR, SSG, ISR. How Next chooses. generateStaticParams.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Sat–Sun</div>
+                <div class="day-task">Build: Blog with static pages fetched from a headless CMS / JSON.</div>
+                <div class="day-time">6h</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 6</div>
+            <div class="week-title">API Routes, Data Fetching & Images</div>
+            <div class="topics">
+              <span class="topic">Route Handlers</span>
+              <span class="topic">Server Actions</span>
+              <span class="topic">next/image</span>
+              <span class="topic">next/font</span>
+              <span class="topic">Environment variables</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon–Tue</div>
+                <div class="day-task">Route Handlers (API endpoints). GET, POST, middleware.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed–Thu</div>
+                <div class="day-task">Server Actions. Form submissions without client JS. Revalidation.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri</div>
+                <div class="day-task">next/image, next/font, env variables, .env.local patterns.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Sat–Sun</div>
+                <div class="day-task">Extend blog: add API route, newsletter form with Server Action.</div>
+                <div class="day-time">6h</div>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #3</div>
+              <div class="proj-name">Blog Platform — static pages, API routes, Server Actions, optimized images & fonts, SEO metadata</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 4 -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">04</span>
+        <span class="phase-pill pill-next">Next.js</span>
+        <span class="phase-title">Full-Stack Next.js</span>
+        <span class="phase-dur">Weeks 7–8</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Connect a real database, add authentication, and build something that feels like a production app.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 7</div>
+            <div class="week-title">Database Integration & Auth</div>
+            <div class="topics">
+              <span class="topic">Prisma ORM</span>
+              <span class="topic">PostgreSQL / SQLite</span>
+              <span class="topic">NextAuth.js v5</span>
+              <span class="topic">Session management</span>
+              <span class="topic">Protected routes</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon–Tue</div>
+                <div class="day-task">Prisma setup, schema, migrations, seeding. CRUD with DB.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed–Thu</div>
+                <div class="day-task">NextAuth.js: Google OAuth, credentials, session callbacks.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri</div>
+                <div class="day-task">Protect API routes & pages. Role-based access.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Sat–Sun</div>
+                <div class="day-task">Start capstone: plan schema, set up auth, build core pages.</div>
+                <div class="day-time">6h</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 8</div>
+            <div class="week-title">State Management at Scale & Styling</div>
+            <div class="topics">
+              <span class="topic">Zustand or Jotai</span>
+              <span class="topic">React Query / SWR</span>
+              <span class="topic">Tailwind CSS</span>
+              <span class="topic">shadcn/ui</span>
+              <span class="topic">Error boundaries</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon–Tue</div>
+                <div class="day-task">Zustand for client state. React Query for server state & caching.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed</div>
+                <div class="day-task">Tailwind CSS + shadcn/ui component library setup.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Thu</div>
+                <div class="day-task">Error handling: error.tsx, not-found.tsx, loading.tsx.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri–Sun</div>
+                <div class="day-task">Continue capstone: full CRUD, auth flow, polished UI.</div>
+                <div class="day-time">9h</div>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Project #4</div>
+              <div class="proj-name">Full-Stack SaaS Starter — auth, DB, protected dashboard, CRUD, Tailwind UI</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 5 -->
+    <div class="phase">
+      <div class="phase-header" onclick="toggle(this)">
+        <span class="phase-num">05</span>
+        <span class="phase-pill pill-ship">Ship It</span>
+        <span class="phase-title">Performance, Testing & Deployment</span>
+        <span class="phase-dur">Weeks 9–10</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="phase-body">
+        <p class="phase-goal">🎯 Goal: Deploy something real. Learn to write tests, measure performance, and ship with confidence.</p>
+        <div class="weeks">
+
+          <div class="week">
+            <div class="week-label">Week 9</div>
+            <div class="week-title">Testing & Performance</div>
+            <div class="topics">
+              <span class="topic">Jest + React Testing Library</span>
+              <span class="topic">Playwright (E2E)</span>
+              <span class="topic">Lighthouse</span>
+              <span class="topic">Core Web Vitals</span>
+              <span class="topic">Bundle analysis</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon–Tue</div>
+                <div class="day-task">Unit tests with Jest + React Testing Library. Test your hooks.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed</div>
+                <div class="day-task">Integration tests. Test a full form submission flow.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Thu</div>
+                <div class="day-task">Playwright E2E: automate user flows in the browser.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri–Sun</div>
+                <div class="day-task">Lighthouse audit. Fix performance issues. Lazy loading, code splitting.</div>
+                <div class="day-time">9h</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Week 10</div>
+            <div class="week-title">Deployment & Capstone Polish</div>
+            <div class="topics">
+              <span class="topic">Vercel deployment</span>
+              <span class="topic">CI/CD with GitHub Actions</span>
+              <span class="topic">Environment management</span>
+              <span class="topic">Monitoring</span>
+              <span class="topic">README & docs</span>
+            </div>
+            <div class="daily">
+              <div class="day-block">
+                <div class="day-name">Mon</div>
+                <div class="day-task">Deploy to Vercel. Custom domains. Preview deployments.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Tue</div>
+                <div class="day-task">GitHub Actions: lint, test, deploy pipeline on every PR.</div>
+                <div class="day-time">3h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Wed–Thu</div>
+                <div class="day-task">Polish capstone. UX improvements, error states, mobile.</div>
+                <div class="day-time">6h</div>
+              </div>
+              <div class="day-block">
+                <div class="day-name">Fri–Sun</div>
+                <div class="day-task">Write README. Record a demo. Share on GitHub. 🎉</div>
+                <div class="day-time">9h</div>
+              </div>
+            </div>
+            <div class="project-box">
+              <div class="proj-label">📦 Final Project #5</div>
+              <div class="proj-name">Your Capstone — a deployed, tested, full-stack Next.js app you built from scratch. Put it on your portfolio.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips">
+    <div class="tips-title">// Pro Tips for Your 3h Sessions</div>
+    <div class="tips-grid">
+      <div class="tip"><strong>Split your time</strong>Don't just read docs. 1h read/watch → 2h code. Muscle memory beats theory.</div>
+      <div class="tip"><strong>Use the official docs</strong>React.dev and nextjs.org are world-class. Go there before YouTube.</div>
+      <div class="tip"><strong>Break things</strong>Delete code and rewrite it from memory. That's when it sticks.</div>
+      <div class="tip"><strong>Finish the projects</strong>A shipped ugly app teaches more than a perfect unfinished one.</div>
+      <div class="tip"><strong>Don't skip week 1–4</strong>Next.js is just React with superpowers. Weak React = weak Next.js.</div>
+      <div class="tip"><strong>Your JS advantage</strong>Closures, async/await, array methods — you already know the hard parts.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(header) {
+    const phase = header.closest('.phase');
+    phase.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
